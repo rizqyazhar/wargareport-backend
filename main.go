@@ -9,6 +9,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
+	"github.com/rizqyazhar/wargareport-backend/internal/config"
 )
 
 func main() {
@@ -17,6 +18,14 @@ func main() {
 	}
 
 	srv := gin.Default()
+
+	pool, err := config.DbConn()
+	if err != nil {
+		log.Println(err.Error())
+		return
+	}
+	log.Println("Database connected")
+	defer pool.Close()
 
 	var host string
 	if runtime.GOOS == "windows" {
