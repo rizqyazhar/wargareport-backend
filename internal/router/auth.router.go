@@ -1,0 +1,19 @@
+package router
+
+import (
+	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/rizqyazhar/wargareport-backend/internal/controller"
+	"github.com/rizqyazhar/wargareport-backend/internal/repository"
+	"github.com/rizqyazhar/wargareport-backend/internal/service"
+)
+
+func initAuthRouter(srv *gin.Engine, pool *pgxpool.Pool) {
+	auth := srv.Group("/auth")
+
+	ar := repository.NewAuthRepository(pool)
+	as := service.NewAuthService(ar)
+	ac := controller.NewAuthController(as)
+
+	auth.POST("/register", ac.Register)
+}

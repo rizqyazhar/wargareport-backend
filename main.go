@@ -10,6 +10,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 	"github.com/rizqyazhar/wargareport-backend/internal/config"
+	"github.com/rizqyazhar/wargareport-backend/internal/router"
 )
 
 func main() {
@@ -26,6 +27,8 @@ func main() {
 	}
 	log.Println("Database connected")
 	defer pool.Close()
+
+	router.InitRouter(srv, pool)
 
 	var host string
 	if runtime.GOOS == "windows" {
