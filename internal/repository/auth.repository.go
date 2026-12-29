@@ -8,6 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/rizqyazhar/wargareport-backend/internal/apierror"
 	"github.com/rizqyazhar/wargareport-backend/internal/model"
 )
 type AuthRepository struct {}
@@ -178,6 +179,45 @@ func (ar *AuthRepository) CreateSession(
     if err != nil {
         log.Println(err.Error())
         return err
+    }
+
+    return nil
+}
+
+func (ar *AuthRepository) CheckSession(
+    ctx context.Context,
+    pool DBTX,
+    userId string,
+    token string,
+) error {
+
+    sql := `
+        SELECT EXISTS (
+            SELECT 1
+            FROM sessions
+            WHERE user_id = $1
+              AND token = $2
+              AND expired_at > NOW()
+              AND revoked_at IS NULL
+        )
+    `
+
+    var exists bool
+
+    err := pool.QueryRow(
+        ctx,
+        sql,
+        userId,
+        token,
+    ).Scan(&exists)
+
+    if err != nil {
+        log.Println(err.Error())
+        return err
+    }
+
+    if !exists {
+        return apierror.ErrUnauthorized
     }
 
     return nil

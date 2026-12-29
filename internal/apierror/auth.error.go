@@ -15,5 +15,7 @@ var(
 	ErrMismatchedHash = errors.New("mismatched hash")
 
 	ErrInvalidCredentials = errors.New("email or password is incorrect")
+
+	ErrUnauthorized       = errors.New("unauthorized")
 )
 
