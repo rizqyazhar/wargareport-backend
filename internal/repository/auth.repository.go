@@ -7,48 +7,104 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
-	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/rizqyazhar/wargareport-backend/internal/model"
 )
+type AuthRepository struct {}
 
-type AuthRepository struct {
-	pool *pgxpool.Pool
+type DBTX interface {
+    Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
+    QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
+    Exec(ctx context.Context, sql string, arguments ...any) (pgconn.CommandTag, error)
 }
 
-func NewAuthRepository(pool *pgxpool.Pool) *AuthRepository {
-	return &AuthRepository{
-		pool: pool,
-	}
+
+func NewAuthRepository() *AuthRepository {
+    return &AuthRepository{}
 }
 
-func (ar *AuthRepository) Register(ctx context.Context, email, fullname, hashedPassword, nik, phone string) (pgconn.CommandTag, error) {
-	sql := `
-		WITH new_user AS (
-			INSERT INTO users (email, fullname, password)
-			VALUES ($1, $2, $3)
-			RETURNING id
-		)
-		INSERT INTO citizen_profiles (nik, phone, user_id)
-		VALUES($4, $5, (SELECT id FROM new_user));
-	`
+func (ar *AuthRepository) CreateUser(
+    ctx context.Context,
+    pool DBTX,
+    email, fullname, hashedPassword string,
+) (string, error) {
 
-	args := []any{
-		email, fullname, hashedPassword, nik, phone,
-	}
+    sql := `
+        INSERT INTO users (email, fullname, password)
+        VALUES ($1, $2, $3)
+        RETURNING id
+    `
 
-	return ar.pool.Exec(ctx, sql, args...)
+    var userId string
+
+    err := pool.QueryRow(
+        ctx,
+        sql,
+        email,
+        fullname,
+        hashedPassword,
+    ).Scan(&userId)
+
+    if err != nil {
+        log.Println(err.Error())
+        return "", err
+    }
+
+    return userId, nil
 }
 
-func (ar *AuthRepository) GetUser(ctx context.Context, email string) (model.CheckUser, error) {
-	sql := "SELECT id, email FROM users WHERE email=$1"
-	args := []any{email}
-	var user model.CheckUser
-	if err := ar.pool.QueryRow(ctx, sql, args...).Scan(&user.Id, &user.Email); err != nil {
-		log.Println(err.Error())
-		if errors.Is(err, pgx.ErrNoRows) {
-			return model.CheckUser{}, err
-		}
-		return model.CheckUser{}, errors.New("internal server error")
-	}
-	return user, nil
+func (ar *AuthRepository) CreateCitizenProfile(
+    ctx context.Context,
+    pool DBTX,
+    userId string,
+    nik *string,
+    phone string,
+) error {
+
+    sql := `
+        INSERT INTO citizen_profiles (user_id, nik, phone)
+        VALUES ($1, $2, $3)
+    `
+
+    _, err := pool.Exec(
+        ctx,
+        sql,
+        userId,
+        nik,
+        phone,
+    )
+
+    if err != nil {
+        log.Println(err.Error())
+        return err
+    }
+
+    return nil
+}
+
+func (ar *AuthRepository) GetUser(
+    ctx context.Context, pool DBTX,
+    email string,
+) (model.CheckUser, error) {
+
+    sql := `
+        SELECT id, email
+        FROM users
+        WHERE email = $1
+    `
+
+    var user model.CheckUser
+
+    err := pool.QueryRow(ctx, sql, email).
+        Scan(&user.Id, &user.Email)
+
+    if err != nil {
+        if errors.Is(err, pgx.ErrNoRows) {
+            return model.CheckUser{}, pgx.ErrNoRows
+        }
+
+        log.Println(err.Error())
+        return model.CheckUser{}, errors.New("internal server error")
+    }
+
+    return user, nil
 }

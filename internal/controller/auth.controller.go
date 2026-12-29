@@ -12,45 +12,49 @@ import (
 )
 
 type AuthController struct {
-	as *service.AuthService
+    as *service.AuthService
 }
 
 func NewAuthController(as *service.AuthService) *AuthController {
-	return &AuthController{
-		as: as,
-	}
+    return &AuthController{
+        as: as,
+    }
 }
 
 func (ac *AuthController) Register(c *gin.Context) {
-	var registerReq dto.RegisterReq
-	if err := c.ShouldBindJSON(&registerReq); err != nil {
-		log.Println(err.Error())
-		c.JSON(http.StatusInternalServerError, dto.Response{
-			Msg: apierror.InternalServerErrMsg,
-		})
-		return
-	}
-	if err := ac.as.CreateNewUser(c.Request.Context(), registerReq); err != nil {
-		log.Println(err.Error())
-		if errors.Is(err, apierror.ErrDuplicate) {
-			c.JSON(http.StatusConflict, dto.Response{
-				Msg: err.Error(),
-			})
-			return
-		}
-		if errors.Is(err, apierror.ErrFailedRegister) {
-			c.JSON(http.StatusInternalServerError, dto.Response{
-				Msg: err.Error(),
-			})
-			return
-		}
-		c.JSON(http.StatusInternalServerError, dto.Response{
-			Msg: apierror.InternalServerErrMsg,
-		})
-		return
-	}
-	c.JSON(http.StatusCreated, dto.Response{
-		Msg: "register success",
-		Success: true,
-	})
+    var registerReq dto.RegisterReq
+
+    if err := c.ShouldBindJSON(&registerReq); err != nil {
+        c.JSON(http.StatusBadRequest, dto.Response{
+            Msg: err.Error(),
+            Success: false,
+        })
+        return
+    }
+
+    if err := ac.as.CreateNewUser(
+        c.Request.Context(),
+        registerReq,
+    ); err != nil {
+			log.Println(err.Error())
+			
+			if errors.Is(err, apierror.ErrDuplicate) || errors.Is(err, apierror.ErrDuplicateNik) {
+				c.JSON(http.StatusConflict, dto.Response{
+        Msg:     err.Error(),
+        Success: false,
+    	})
+    	return
+			}
+
+    c.JSON(http.StatusInternalServerError, dto.Response{
+      Msg: apierror.InternalServerErrMsg,
+      Success: false,
+    })
+    return
+    }
+
+    c.JSON(http.StatusCreated, dto.Response{
+        Msg: "register success",
+        Success: true,
+    })
 }

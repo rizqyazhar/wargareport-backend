@@ -2,5 +2,8 @@ package apierror
 
 import "errors"
 
-var ErrDuplicate = errors.New("username already used")
-var ErrFailedRegister = errors.New("register failed")
+var(
+	ErrDuplicate = errors.New("email already used")
+	ErrFailedRegister = errors.New("register failed")
+	ErrDuplicateNik = errors.New("nik already used")
+)

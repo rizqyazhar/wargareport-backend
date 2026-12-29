@@ -41,7 +41,7 @@ CREATE TABLE citizen_profiles (
     id                   UUID DEFAULT gen_random_uuid(),
     user_id              UUID NOT NULL UNIQUE,
     url_avatar           TEXT,
-    nik                  CHAR(16) NOT NULL UNIQUE,
+    nik                  CHAR(16) UNIQUE,
     phone                VARCHAR(20),
     email_dispatch       BOOLEAN NOT NULL DEFAULT TRUE,
     sms_dispatch         BOOLEAN NOT NULL DEFAULT FALSE,
