@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -107,4 +108,77 @@ func (ar *AuthRepository) GetUser(
     }
 
     return user, nil
+}
+
+func (ar *AuthRepository) GetUserByEmail(
+    ctx context.Context,
+    pool DBTX,
+    email string,
+) (model.LoginUser, error) {
+
+    sql := `
+        SELECT id, email, fullname, password, role::text
+        FROM users
+        WHERE email = $1
+    `
+
+    args := []any{email}
+
+    var user model.LoginUser
+
+    err := pool.QueryRow(ctx, sql, args...).Scan(
+        &user.Id,
+        &user.Email,
+        &user.Fullname,
+        &user.Password,
+        &user.Role,
+    )
+
+    if err != nil {
+        if errors.Is(err, pgx.ErrNoRows) {
+            return model.LoginUser{}, pgx.ErrNoRows
+        }
+
+        log.Println(err.Error())
+        return model.LoginUser{}, errors.New("internal server error")
+    }
+
+    return user, nil
+}
+
+func (ar *AuthRepository) CreateSession(
+    ctx context.Context,
+    pool DBTX,
+    userId string,
+    token string,
+    ipAddress string,
+    osInfo string,
+    expiredAt time.Time,
+) error {
+
+    sql := `
+        INSERT INTO sessions (
+            user_id,
+            token,
+            ip_address,
+            os_info,
+            expired_at
+        )
+        VALUES ($1, $2, NULLIF($3, '')::inet, $4, $5)
+    `
+
+    args := []any{userId, token, ipAddress, osInfo, expiredAt}
+
+    _, err := pool.Exec(
+        ctx,
+        sql,
+        args...
+    )
+
+    if err != nil {
+        log.Println(err.Error())
+        return err
+    }
+
+    return nil
 }

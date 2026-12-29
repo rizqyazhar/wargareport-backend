@@ -2,9 +2,12 @@ package a2id
 
 import (
 	"crypto/rand"
+	"crypto/subtle"
 	"encoding/base64"
 	"fmt"
+	"strings"
 
+	"github.com/rizqyazhar/wargareport-backend/internal/apierror"
 	"golang.org/x/crypto/argon2"
 )
 
@@ -51,4 +54,35 @@ func (h *HashConfig) genSalt() []byte {
 	salt := make([]byte, h.saltLen)
 	rand.Read(salt)
 	return salt
+}
+
+func (h *HashConfig) CompareHashAndPassword(hashedPwd string, password string) error {
+	slHash := strings.Split(hashedPwd, "$")
+	if len(slHash) != 6 {
+		return apierror.ErrInvalidFormat
+	}
+	if slHash[1] != "argon2id" {
+		return apierror.ErrWrongAlgorithm
+	}
+	if slHash[2] != fmt.Sprintf("v=%d", argon2.Version) {
+    return apierror.ErrMismatchedVersion
+	}
+	if _, err := fmt.Sscanf(slHash[3], "m=%d,t=%d,p=%d", &h.memory, &h.time, &h.threads); err != nil {
+		return apierror.ErrInvalidConfig
+	}
+
+	salt, err := base64.RawStdEncoding.DecodeString(slHash[4])
+	if err != nil {
+		return apierror.ErrInvalidEncoding
+	}
+	hash, err := base64.RawStdEncoding.DecodeString(slHash[5])
+	if err != nil {
+		return apierror.ErrInvalidEncoding
+	}
+
+	newPwdHash := argon2.IDKey([]byte(password), salt, h.time, h.memory, h.threads, uint32(len(hash)))
+	if subtle.ConstantTimeCompare(hash, newPwdHash) == 0 {
+		return apierror.ErrMismatchedHash
+	}
+	return nil
 }

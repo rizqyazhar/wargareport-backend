@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log"
 	"strings"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -12,6 +13,7 @@ import (
 	"github.com/rizqyazhar/wargareport-backend/internal/dto"
 	"github.com/rizqyazhar/wargareport-backend/internal/repository"
 	"github.com/rizqyazhar/wargareport-backend/pkg/a2id"
+	"github.com/rizqyazhar/wargareport-backend/pkg/token"
 )
 
 type AuthService struct {
@@ -106,4 +108,87 @@ func (as *AuthService) CreateNewUser(
     }
 
     return nil
+}
+
+func (as *AuthService) Login(
+    ctx context.Context,
+    loginReq dto.LoginReq,
+    ipAddress string,
+    osInfo string,
+) (dto.LoginResponse, error) {
+
+    // Step 1: Get user by email
+    user, err := as.ar.GetUserByEmail(
+        ctx,
+        as.pool,
+        loginReq.Email,
+    )
+
+    if err != nil {
+        if errors.Is(err, pgx.ErrNoRows) {
+            return dto.LoginResponse{}, apierror.ErrInvalidCredentials
+        }
+
+        return dto.LoginResponse{}, err
+    }
+
+    // Step 2: Verify password
+    hc := a2id.NewRecommendedHashConfig()
+
+    err = hc.CompareHashAndPassword(
+        user.Password,
+        loginReq.Password,
+    )
+
+    if err != nil {
+        if errors.Is(err, apierror.ErrMismatchedHash) {
+            return dto.LoginResponse{}, apierror.ErrInvalidCredentials
+        }
+
+        log.Println(err.Error())
+        return dto.LoginResponse{}, err
+    }
+
+    // Step 3: Generate JWT
+    claims := token.NewClaims(
+        user.Id,
+        user.Role,
+    )
+
+    accessToken, err := claims.GenJWT()
+    if err != nil {
+        log.Println(err.Error())
+        return dto.LoginResponse{}, err
+    }
+
+    expiredAt := claims.ExpiresAt.Time
+
+    // Step 4: Create session
+    err = as.ar.CreateSession(
+        ctx,
+        as.pool,
+        user.Id,
+        accessToken,
+        ipAddress,
+        osInfo,
+        expiredAt,
+    )
+
+    if err != nil {
+        log.Println(err.Error())
+        return dto.LoginResponse{}, err
+    }
+
+    // Step 5: Return login response
+    return dto.LoginResponse{
+        AccessToken: accessToken,
+        TokenType:   "Bearer",
+        ExpiresIn:   int(time.Until(expiredAt).Seconds()),
+        User: dto.LoginUser{
+            Id:       user.Id,
+            Email:    user.Email,
+            Fullname: user.Fullname,
+            Role:     user.Role,
+        },
+    }, nil
 }

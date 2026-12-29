@@ -58,3 +58,46 @@ func (ac *AuthController) Register(c *gin.Context) {
         Success: true,
     })
 }
+
+func (ac *AuthController) Login(c *gin.Context) {
+    var loginReq dto.LoginReq
+
+    if err := c.ShouldBindJSON(&loginReq); err != nil {
+        c.JSON(http.StatusBadRequest, dto.Response{
+            Msg:     err.Error(),
+            Success: false,
+        })
+        return
+    }
+
+    result, err := ac.as.Login(
+        c.Request.Context(),
+        loginReq,
+        c.ClientIP(),
+        c.Request.UserAgent(),
+    )
+
+    if err != nil {
+        log.Println(err.Error())
+
+        if errors.Is(err, apierror.ErrInvalidCredentials) {
+            c.JSON(http.StatusUnauthorized, dto.Response{
+                Msg:     err.Error(),
+                Success: false,
+            })
+            return
+        }
+
+        c.JSON(http.StatusInternalServerError, dto.Response{
+            Msg:     apierror.InternalServerErrMsg,
+            Success: false,
+        })
+        return
+    }
+
+    c.JSON(http.StatusOK, dto.Response{
+        Msg:     "login success",
+        Success: true,
+        Data:    result,
+    })
+}
