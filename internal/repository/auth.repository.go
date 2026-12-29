@@ -222,3 +222,35 @@ func (ar *AuthRepository) CheckSession(
 
     return nil
 }
+
+func (ar *AuthRepository) DeleteSession(
+    ctx context.Context,
+    pool DBTX,
+    userId string,
+    accessToken string,
+) error {
+
+    sql := `
+        DELETE FROM sessions
+        WHERE user_id = $1
+          AND token = $2
+    `
+
+    tag, err := pool.Exec(
+        ctx,
+        sql,
+        userId,
+        accessToken,
+    )
+
+    if err != nil {
+        log.Println(err.Error())
+        return err
+    }
+
+    if tag.RowsAffected() == 0 {
+        return apierror.ErrUnauthorized
+    }
+
+    return nil
+}

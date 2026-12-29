@@ -192,3 +192,16 @@ func (as *AuthService) Login(
         },
     }, nil
 }
+
+func (as *AuthService) Logout(
+    ctx context.Context,
+    userId string,
+    accessToken string,
+) error {
+    return as.ar.DeleteSession(
+        ctx,
+        as.pool,
+        userId,
+        accessToken,
+    )
+}
