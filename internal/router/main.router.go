@@ -12,4 +12,5 @@ func InitRouter(srv *gin.Engine, pool *pgxpool.Pool) {
 	am := middleware.NewAuthMiddleware(ar, pool)
 
 	initAuthRouter(srv, pool, am)
+	initCitizenRouter(srv, pool, am)
 }

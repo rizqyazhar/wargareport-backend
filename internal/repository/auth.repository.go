@@ -193,7 +193,7 @@ func (ar *AuthRepository) CheckSession(
 
     sql := `
         SELECT EXISTS (
-            SELECT 1
+            SELECT *
             FROM sessions
             WHERE user_id = $1
               AND token = $2

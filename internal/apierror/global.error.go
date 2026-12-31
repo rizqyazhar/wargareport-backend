@@ -1,3 +1,8 @@
 package apierror
 
-var InternalServerErrMsg = "internal server error"
+import "errors"
+
+var (
+	InternalServerErrMsg = "internal server error"
+	InternalServerErr    = errors.New("internal server error")
+)
