@@ -110,3 +110,34 @@ func (am *AuthMiddleware) Authenticate() gin.HandlerFunc {
         c.Next()
     }
 }
+
+func (am *AuthMiddleware) Authorize(allowedRoles ...string) gin.HandlerFunc {
+    return func(c *gin.Context) {
+        role, exists := c.Get("role")
+        if !exists {
+            c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
+                "msg": "unauthorized",
+            })
+            return
+        }
+
+        userRole, ok := role.(string)
+        if !ok {
+            c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
+                "msg": "invalid user role",
+            })
+            return
+        }
+
+        for _, allowedRole := range allowedRoles {
+            if userRole == allowedRole {
+                c.Next()
+                return
+            }
+        }
+
+        c.AbortWithStatusJSON(http.StatusForbidden, gin.H{
+            "msg": "forbidden: insufficient permissions",
+        })
+    }
+}
