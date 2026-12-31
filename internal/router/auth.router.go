@@ -9,14 +9,12 @@ import (
 	"github.com/rizqyazhar/wargareport-backend/internal/service"
 )
 
-func initAuthRouter(srv *gin.Engine, pool *pgxpool.Pool) {
+func initAuthRouter(srv *gin.Engine, pool *pgxpool.Pool, am *middleware.AuthMiddleware) {
 	auth := srv.Group("/auth")
 
 	ar := repository.NewAuthRepository()
 	as := service.NewAuthService(ar, pool)
 	ac := controller.NewAuthController(as)
-
-	am := middleware.NewAuthMiddleware(ar, pool)
 
 	auth.POST("/register", ac.Register)
 	auth.POST("/login", ac.Login)
