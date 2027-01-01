@@ -4,5 +4,5 @@ type Slas struct {
 	Category string `db:"category"`
 	Agency   string `db:"agency"`
 	Sla      string `db:"sla"`
-	Status   string `db:"status"`
+	Status   bool   `db:"status"`
 }
