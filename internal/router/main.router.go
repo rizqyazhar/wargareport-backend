@@ -13,4 +13,5 @@ func InitRouter(srv *gin.Engine, pool *pgxpool.Pool) {
 
 	initAuthRouter(srv, pool, am)
 	initCitizenRouter(srv, pool, am)
+	initAdminRouter(srv, pool, am)
 }

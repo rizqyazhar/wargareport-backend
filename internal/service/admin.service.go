@@ -1,0 +1,42 @@
+package service
+
+import (
+	"context"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/rizqyazhar/wargareport-backend/internal/dto"
+	"github.com/rizqyazhar/wargareport-backend/internal/repository"
+)
+
+type AdminService struct {
+	adr *repository.AdminRepository
+	pool *pgxpool.Pool
+}
+
+func NewAdminService(adr *repository.AdminRepository, pool *pgxpool.Pool) *AdminService {
+	return &AdminService{
+		adr: adr,
+		pool: pool,
+	}
+}
+
+func (ads *AdminService) GetSla(ctx context.Context) ([]dto.Slas, error) {
+	s, err := ads.adr.GetSla(ctx, ads.pool)
+
+	if err != nil {
+		return []dto.Slas{}, err
+	} 
+
+	slas := make([]dto.Slas, 0, len(s))
+
+	for _, sla := range s {
+		slas = append(slas, dto.Slas{
+			Category: sla.Category,
+			Agency: sla.Agency,
+			Sla: sla.Sla,
+			Status: sla.Status,
+		})
+	}
+
+	return slas, nil
+}
