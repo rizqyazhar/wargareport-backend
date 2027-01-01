@@ -1,0 +1,58 @@
+-- INSERT INTO agencies (name, jurisdiction, hotline, email, address, avg_response)
+-- VALUES
+-- (
+--     'Dinas Bina Marga DKI Jakarta (Roads & Sidewalks)',
+--     'Jalan protokol, jalan lingkungan, trotoar, jembatan penyeberangan orang (JPO), dan infrastruktur jalan',
+--     '+62213845120',
+--     'pengaduan@binamarga.jakarta.go.id',
+--     'Jl. Taman Jatibaru No. 1, Gedung Dinas Teknis Jatibaru, Jakarta Pusat 10150',
+--     2.1
+-- ),
+-- (
+--     'Perumda PAM JAYA (Clean Drinking Water)',
+--     'Penyediaan dan distribusi air bersih, gangguan aliran air, kebocoran pipa, kualitas air, serta pelayanan sambungan air minum',
+--     '+62215704250',
+--     'layanan@pamjaya.co.id',
+--     'Jl. Penjernihan II, Pejompongan, Jakarta Pusat 10210',
+--     1.4
+-- ),
+-- (
+--     'Dinas Perhubungan DKI Jakarta (PJU & Traffic)',
+--     'Manajemen lalu lintas, rekayasa lalu lintas, fasilitas perlengkapan jalan, rambu lalu lintas, marka jalan, dan fasilitas transportasi',
+--     '+62213501349',
+--     'dispatch@dishub.jakarta.go.id',
+--     'Jl. Taman Jatibaru No. 1, Cideng, Gambir, Jakarta Pusat 10150',
+--     1.8
+-- ),
+-- (
+--     'Dinas Lingkungan Hidup DKI Jakarta (Waste & Rivers)',
+--     'Pengelolaan sampah, kebersihan lingkungan, pencemaran lingkungan, pengendalian kualitas lingkungan, dan pengelolaan limbah',
+--     '+62218092740',
+--     'satgas.kebersihan@lingkunganhidup.jakarta.go.id',
+--     'Grha Intirub Business Park, Jl. Cililitan Besar No. 454, Jakarta Timur',
+--     1.6
+-- ),
+-- (
+--     'Dinas Pertamanan dan Hutan Kota DKI Jakarta',
+--     'Pemeliharaan taman kota, jalur hijau, hutan kota, pohon pelindung, pemangkasan pohon, dan fasilitas pemakaman',
+--     '+62215328454',
+--     'forestry@pertamanan.jakarta.go.id',
+--     'Jl. Aipda KS Tubun No. 1, Petamburan, Tanah Abang, Jakarta Pusat 10260',
+--     2.8
+-- ),
+-- (
+--     'Satpol PP Provinsi DKI Jakarta (Public Order)',
+--     'Penegakan peraturan daerah, ketertiban umum, ketenteraman masyarakat, penanganan gangguan ketertiban, dan penertiban bangunan atau aktivitas yang melanggar peraturan',
+--     '+62213822255',
+--     'pengaduan@satpolpp.jakarta.go.id',
+--     'Komplek Balaikota Blok H, Jl. Kebon Sirih No. 18, Gambir, Jakarta Pusat 10110',
+--     2.3
+-- ),
+-- (
+--     'Dinas Cipta Karya, Tata Ruang & Pertanahan (Citata)',
+--     'Penataan ruang, pengawasan pemanfaatan ruang, urusan pertanahan, bangunan gedung, dan pengendalian pemanfaatan lahan',
+--     '+62213822081',
+--     'pengaduan@citata.jakarta.go.id',
+--     'Gedung Dinas Teknis Jatibaru, Jl. Taman Jati Baru, Cideng, Gambir, Jakarta Pusat 10150',
+--     2.6
+-- );
