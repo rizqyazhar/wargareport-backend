@@ -19,4 +19,6 @@ func initAdminRouter(srv *gin.Engine, pool *pgxpool.Pool, am *middleware.AuthMid
 	admin.Use(am.Authenticate(), am.Authorize("admin"))
 
 	admin.GET("/sla-benchmark", adc.GetSlaBenchmark)
+
+	admin.POST("/agency", adc.CreateAgency)
 }

@@ -1,6 +1,7 @@
 package controller
 
 import (
+	"errors"
 	"log"
 	"net/http"
 
@@ -47,4 +48,42 @@ func (adc *AdminController) GetSlaBenchmark(c *gin.Context) {
 		Success: true,
 		Data: slas,
 	})
+}
+
+func (adc *AdminController) CreateAgency(c *gin.Context) {
+    var agencyReq dto.CreateAgencyReq
+
+    if err := c.ShouldBindJSON(&agencyReq); err != nil {
+        c.JSON(http.StatusBadRequest, dto.Response{
+            Msg:     "invalid request body",
+            Success: false,
+        })
+        return
+    }
+
+    err := adc.ads.CreateAgency(
+        c.Request.Context(),
+        agencyReq,
+    )
+    if err != nil {
+        if errors.Is(err, apierror.ErrDuplicate) {
+            c.JSON(http.StatusConflict, dto.Response{
+                Msg:     "agency email already exists",
+                Success: false,
+            })
+            return
+        }
+
+        log.Println(err.Error())
+        c.JSON(http.StatusInternalServerError, dto.Response{
+            Msg:     "internal server error",
+            Success: false,
+        })
+        return
+    }
+
+    c.JSON(http.StatusCreated, dto.Response{
+        Msg:     "agency created successfully",
+        Success: true,
+    })
 }

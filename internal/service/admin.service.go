@@ -2,8 +2,11 @@ package service
 
 import (
 	"context"
+	"errors"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/rizqyazhar/wargareport-backend/internal/apierror"
 	"github.com/rizqyazhar/wargareport-backend/internal/dto"
 	"github.com/rizqyazhar/wargareport-backend/internal/repository"
 )
@@ -39,4 +42,21 @@ func (ads *AdminService) GetSla(ctx context.Context) ([]dto.Slas, error) {
 	}
 
 	return slas, nil
+}
+
+func (ads *AdminService) CreateAgency(
+    ctx context.Context,
+    agencyReq dto.CreateAgencyReq,
+) error {
+    if err := ads.adr.CreateAgency(ctx, ads.pool, agencyReq); err != nil {
+        var pgErr *pgconn.PgError
+
+        if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+            return apierror.ErrDuplicate
+        }
+
+        return err
+    }
+
+    return nil
 }

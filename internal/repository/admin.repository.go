@@ -5,6 +5,7 @@ import (
 	"log"
 
 	"github.com/rizqyazhar/wargareport-backend/internal/apierror"
+	"github.com/rizqyazhar/wargareport-backend/internal/dto"
 	"github.com/rizqyazhar/wargareport-backend/internal/model"
 )
 
@@ -46,4 +47,44 @@ func (adr *AdminRepository) GetSla(ctx context.Context, pool DBTX) ([]model.Slas
 		slas = append(slas, sla)
 	}
 	return slas, nil
+}
+
+func (adr *AdminRepository) CreateAgency(
+    ctx context.Context,
+    pool DBTX,
+    agencyReq dto.CreateAgencyReq,
+) error {
+    sql := `
+        INSERT INTO agencies (
+            email,
+            name,
+            hotline,
+            jurisdiction,
+            address,
+            avg_response
+        )
+        VALUES ($1, $2, $3, $4, $5, $6);
+    `
+
+		args := []any{
+			agencyReq.Email,
+      agencyReq.Name,
+      agencyReq.Hotline,
+      agencyReq.Jurisdiction,
+      agencyReq.Address,
+      agencyReq.AvgResponse,
+		}
+
+    _, err := pool.Exec(
+        ctx,
+        sql,
+        args...
+    )
+
+    if err != nil {
+        log.Println(err.Error())
+        return err
+    }
+
+    return nil
 }
