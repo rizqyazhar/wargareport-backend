@@ -87,3 +87,61 @@ func (adc *AdminController) CreateAgency(c *gin.Context) {
         Success: true,
     })
 }
+
+func (adc *AdminController) UpdateAgency(c *gin.Context) {
+    id := c.Param("id")
+
+    if id == "" {
+        c.JSON(http.StatusBadRequest, dto.Response{
+            Msg:     "agency ID is required",
+            Success: false,
+        })
+        return
+    }
+
+    var agencyReq dto.UpdateAgencyReq
+
+    if err := c.ShouldBindJSON(&agencyReq); err != nil {
+        c.JSON(http.StatusBadRequest, dto.Response{
+            Msg:     "invalid request body",
+            Success: false,
+        })
+        return
+    }
+
+    err := adc.ads.UpdateAgency(
+        c.Request.Context(),
+        id,
+        agencyReq,
+    )
+
+    if err != nil {
+        if errors.Is(err, apierror.ErrNotFound) {
+            c.JSON(http.StatusNotFound, dto.Response{
+                Msg:     "agency not found",
+                Success: false,
+            })
+            return
+        }
+
+        if errors.Is(err, apierror.ErrDuplicate) {
+            c.JSON(http.StatusConflict, dto.Response{
+                Msg:     "agency email already exists",
+                Success: false,
+            })
+            return
+        }
+
+        log.Println(err.Error())
+        c.JSON(http.StatusInternalServerError, dto.Response{
+            Msg:     "internal server error",
+            Success: false,
+        })
+        return
+    }
+
+    c.JSON(http.StatusOK, dto.Response{
+        Msg:     "agency updated successfully",
+        Success: true,
+    })
+}

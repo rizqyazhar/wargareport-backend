@@ -88,3 +88,49 @@ func (adr *AdminRepository) CreateAgency(
 
     return nil
 }
+
+func (adr *AdminRepository) UpdateAgency(
+    ctx context.Context,
+    pool DBTX,
+    id string,
+    reqUpd dto.UpdateAgencyReq,
+) error {
+    sql := `
+        UPDATE agencies
+        SET
+            email = $1,
+            name = $2,
+            hotline = $3,
+            jurisdiction = $4,
+            address = $5,
+            avg_response = $6,
+            updated_at = NOW()
+        WHERE id = $7;
+    `
+
+		args := []any{
+			reqUpd.Email,
+      reqUpd.Name,
+      reqUpd.Hotline,
+      reqUpd.Jurisdiction,
+      reqUpd.Address,
+      reqUpd.AvgResponse,
+      id,
+		}
+
+    tag, err := pool.Exec(
+        ctx,
+        sql,
+        args...
+    )
+    if err != nil {
+        log.Println(err.Error())
+        return err
+    }
+
+    if tag.RowsAffected() == 0 {
+        return apierror.ErrNotFound
+    }
+
+    return nil
+}

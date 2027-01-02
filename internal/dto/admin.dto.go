@@ -25,3 +25,12 @@ type AgencyResponse struct {
 	Address      *string  `json:"address"`
 	AvgResponse  *float64 `json:"avg_response"`
 }
+
+type UpdateAgencyReq struct {
+	Email        string   `json:"email" binding:"required,email,max=255"`
+	Name         string   `json:"name" binding:"required,max=150"`
+	Hotline      *string  `json:"hotline" binding:"omitempty,max=30"`
+	Jurisdiction *string  `json:"jurisdiction"`
+	Address      *string  `json:"address"`
+	AvgResponse  *float64 `json:"avg_response" binding:"omitempty,min=0"`
+}

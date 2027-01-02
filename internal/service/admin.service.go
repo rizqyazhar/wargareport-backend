@@ -60,3 +60,24 @@ func (ads *AdminService) CreateAgency(
 
     return nil
 }
+
+func (as *AdminService) UpdateAgency(
+    ctx context.Context,
+    id string,
+    reqUpd dto.UpdateAgencyReq,
+) error {
+    err := as.adr.UpdateAgency(ctx, as.pool, id, reqUpd)
+    if err != nil {
+        var pgErr *pgconn.PgError
+
+        if errors.As(err, &pgErr) &&
+            pgErr.Code == "23505" &&
+            pgErr.ConstraintName == "agencies_email_key" {
+            return apierror.ErrDuplicate
+        }
+
+        return err
+    }
+
+    return nil
+}
