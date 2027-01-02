@@ -134,3 +134,70 @@ func (adr *AdminRepository) UpdateAgency(
 
     return nil
 }
+
+func (adr *AdminRepository) GetAgencies(
+    ctx context.Context,
+    pool DBTX,
+) ([]model.Agency, error) {
+    sql := `
+        SELECT
+            a.id,
+            a.email,
+            a.name,
+            a.hotline,
+            a.jurisdiction,
+            a.address,
+            a.avg_response,
+            COUNT(r.id) FILTER (
+                WHERE r.report_status IN (
+                    'in review',
+                    'assigned',
+                    'awaiting your info'
+                )
+            ) AS open_cases
+        FROM agencies a
+        LEFT JOIN categories c
+            ON c.agency_id = a.id
+        LEFT JOIN reports r
+            ON r.category_id = c.id
+        GROUP BY a.id
+        ORDER BY a.created_at ASC;
+    `
+
+    agencies := make([]model.Agency, 0)
+
+    rows, err := pool.Query(ctx, sql)
+    if err != nil {
+        log.Println(err.Error())
+        return nil, apierror.InternalServerErr
+    }
+    defer rows.Close()
+
+    for rows.Next() {
+        var agency model.Agency
+
+        err := rows.Scan(
+            &agency.ID,
+            &agency.Email,
+            &agency.Name,
+            &agency.Hotline,
+            &agency.Jurisdiction,
+            &agency.Address,
+            &agency.AvgResponse,
+            &agency.OpenCases,
+        )
+        if err != nil {
+            log.Println(err.Error())
+            return nil, apierror.InternalServerErr
+        }
+
+        agencies = append(agencies, agency)
+    }
+
+    if err := rows.Err(); err != nil {
+        log.Println(err.Error())
+        return nil, apierror.InternalServerErr
+    }
+
+    return agencies, nil
+}

@@ -24,6 +24,7 @@ type AgencyResponse struct {
 	Jurisdiction *string  `json:"jurisdiction"`
 	Address      *string  `json:"address"`
 	AvgResponse  *float64 `json:"avg_response"`
+	OpenCases    int      `json:"open_cases"`
 }
 
 type UpdateAgencyReq struct {

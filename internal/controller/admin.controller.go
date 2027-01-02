@@ -145,3 +145,22 @@ func (adc *AdminController) UpdateAgency(c *gin.Context) {
         Success: true,
     })
 }
+
+func (adc *AdminController) GetAgencies(c *gin.Context) {
+    agencies, err := adc.ads.GetAgencies(c.Request.Context())
+    if err != nil {
+        log.Println(err.Error())
+
+        c.JSON(http.StatusInternalServerError, dto.Response{
+            Msg:     "internal server error",
+            Success: false,
+        })
+        return
+    }
+
+    c.JSON(http.StatusOK, dto.Response{
+        Msg:     "success",
+        Success: true,
+        Data:    agencies,
+    })
+}

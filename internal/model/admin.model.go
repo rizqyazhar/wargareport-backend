@@ -1,7 +1,5 @@
 package model
 
-import "time"
-
 type Slas struct {
 	Category string `db:"category"`
 	Agency   string `db:"agency"`
@@ -17,6 +15,5 @@ type Agency struct {
 	Jurisdiction *string   `db:"jurisdiction"`
 	Address      *string   `db:"address"`
 	AvgResponse  *float64  `db:"avg_response"`
-	CreatedAt    time.Time `db:"created_at"`
-	UpdatedAt    time.Time `db:"updated_at"`
+	OpenCases		 int			 `db:"open_cases"`	
 }

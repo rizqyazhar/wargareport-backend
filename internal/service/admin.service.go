@@ -61,12 +61,12 @@ func (ads *AdminService) CreateAgency(
     return nil
 }
 
-func (as *AdminService) UpdateAgency(
+func (ads *AdminService) UpdateAgency(
     ctx context.Context,
     id string,
     reqUpd dto.UpdateAgencyReq,
 ) error {
-    err := as.adr.UpdateAgency(ctx, as.pool, id, reqUpd)
+    err := ads.adr.UpdateAgency(ctx, ads.pool, id, reqUpd)
     if err != nil {
         var pgErr *pgconn.PgError
 
@@ -80,4 +80,30 @@ func (as *AdminService) UpdateAgency(
     }
 
     return nil
+}
+
+func (ads *AdminService) GetAgencies(
+    ctx context.Context,
+) ([]dto.AgencyResponse, error) {
+    agencies, err := ads.adr.GetAgencies(ctx, ads.pool)
+    if err != nil {
+        return nil, err
+    }
+
+    result := make([]dto.AgencyResponse, 0, len(agencies))
+
+    for _, agency := range agencies {
+        result = append(result, dto.AgencyResponse{
+            ID:           agency.ID,
+            Email:        agency.Email,
+            Name:         agency.Name,
+            Hotline:      agency.Hotline,
+            Jurisdiction: agency.Jurisdiction,
+            Address:      agency.Address,
+            AvgResponse:  agency.AvgResponse,
+            OpenCases:    agency.OpenCases,
+        })
+    }
+
+    return result, nil
 }
